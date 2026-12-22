@@ -18,3 +18,7 @@ out/*
 build/
 .cache/
 *.tsbuildinfo
+
+# Sport Car: cópia SDR e master de áudio (derivados do .mov) e a pré-edição original
+/video/sportcar-work/
+/video/PreEdicao.mov
