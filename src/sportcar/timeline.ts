@@ -8,7 +8,7 @@ export const SOURCE = 'sportcar-work/source-sdr.mp4';
 export const MASTER = 'sportcar-work/master.wav';
 
 /** Real cuts inside the original. The effect lives on top of them; no frame is moved. */
-export const CUTS: {at: number; kind: 'zoom' | 'whip'; sweep?: boolean}[] = [
+export const CUTS: Cut[] = [
 	{at: 463, kind: 'zoom', sweep: true},
 	{at: 3996, kind: 'whip'},
 	{at: 4130, kind: 'zoom', sweep: true},
@@ -47,4 +47,26 @@ export const cards: Card[] = [
 	{lines: [{s: 'lg', w: [['é', 75.02], ['IPVA', 75.1], ['2027', 75.58]]}, {s: 'xl', gold: true, w: [['grátis.', 76.3]]}], rule: true},
 	{lines: [{s: 'xl', w: [['Bora!', 77.1]]}], end: 77.6},
 ];
+
 export const cardStart = (c: Card) => c.lines[0].w[0][1];
+
+export type Cut = {at: number; kind: 'zoom' | 'whip'; sweep?: boolean; k?: number};
+/** Slow push-in: scale goes a -> b between two frames and applies until `until`
+ * (finite on purpose: props are serialised to JSON, which has no Infinity). */
+export type Push = {from: number; to: number; until: number; a: number; b: number; y: number};
+/** Everything that changes from one Sport Car video to the next. */
+export type Edit = {source: string; master: string; sourceFrames: number; cuts: Cut[]; fast: [number, number][]; pushes: Push[]; bump?: {from: number; to: number; amount: number}; cards: Card[]};
+
+export const comoChegar: Edit = {
+	source: SOURCE,
+	master: MASTER,
+	sourceFrames: SOURCE_FRAMES,
+	cuts: CUTS,
+	fast: FAST,
+	pushes: [
+		{from: 0, to: 463, until: 463, a: 1, b: 1.045, y: 48},
+		{from: 4130, to: 4500, until: 1e6, a: 1, b: 1.03, y: 30},
+	],
+	bump: {from: 4504, to: 4600, amount: 0.03}, // "IPVA 2027 gratis"
+	cards,
+};

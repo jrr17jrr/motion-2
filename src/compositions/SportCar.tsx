@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame} from 'remotion';
-import {CUTS, Card, FAST, FPS, LOGO_FRAMES, Line, MASTER, SOURCE, SOURCE_FRAMES, Style, cardStart, cards} from '../sportcar/timeline';
+import {Card, Edit, FPS, LOGO_FRAMES, Line, Style, cardStart} from '../sportcar/timeline';
 
 // Sampled from the logo's own gold (10th–90th luminance percentiles).
 const GOLD = 'linear-gradient(180deg,#FEED82 8%,#F0BE43 52%,#D89E2B 92%)';
@@ -9,25 +9,25 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const io = Easing.inOut(Easing.cubic);
 
 // ------------------------------------------------------------------ picture
-const camera = (f: number) => {
+const camera = (f: number, {cuts, fast, pushes, bump}: Edit) => {
 	let scale = 1;
 	let blur = 0; // radial blur amount
 	let whip = 0; // -1..1
 	let y = 48;
-	if (f < 463) scale = interpolate(f, [0, 463], [1, 1.045]);
-	for (const [a, b] of FAST) {
+	for (const [a, b] of fast) {
 		scale = Math.max(scale, 1 + 0.06 * interpolate(f, [a - 14, a + 34, b - 30, b + 26], [0, 1, 1, 0], {...clamp, easing: io}));
 		blur = Math.max(blur, 0.03 * interpolate(f, [a - 8, a + 6, a + 30], [0, 1, 0], clamp));
 	}
-	if (f >= 4130) {
-		// slow push on the CTA, a touch more on "IPVA 2027 grátis"
-		scale = interpolate(f, [4130, 4500], [1, 1.03], clamp) + 0.03 * interpolate(f, [4504, 4600], [0, 1], {...clamp, easing: io});
-		y = 30;
+	const push = pushes.find((p) => f >= p.from && f < p.until);
+	if (push) {
+		scale = Math.max(scale, interpolate(f, [push.from, push.to], [push.a, push.b], clamp));
+		y = push.y;
 	}
-	for (const c of CUTS) {
+	if (bump) scale += bump.amount * interpolate(f, [bump.from, bump.to], [0, 1], {...clamp, easing: io});
+	for (const c of cuts) {
 		const d = f - c.at;
 		if (d < -12 || d > 20) continue;
-		const k = d < 0 ? Math.pow((d + 13) / 13, 2.4) : Math.pow(1 - d / 21, 3);
+		const k = (c.k ?? 1) * (d < 0 ? Math.pow((d + 13) / 13, 2.4) : Math.pow(1 - d / 21, 3));
 		if (c.kind === 'zoom') {
 			scale += (d < 0 ? 0.2 : 0.14) * k;
 			blur = Math.max(blur, 0.13 * k);
@@ -39,9 +39,9 @@ const camera = (f: number) => {
 	return {scale, blur, whip, y};
 };
 
-const Picture: React.FC = () => {
+const Picture: React.FC<{edit: Edit}> = ({edit}) => {
 	const f = useCurrentFrame();
-	const {scale, blur, whip, y} = camera(f);
+	const {scale, blur, whip, y} = camera(f, edit);
 	const layers = blur > 0.002 ? 7 : 1;
 	return (
 		<AbsoluteFill style={{filter: 'contrast(1.06) saturate(1.06)'}}>
@@ -53,7 +53,7 @@ const Picture: React.FC = () => {
 			<AbsoluteFill style={{filter: whip ? 'url(#whip)' : undefined}}>
 				{Array.from({length: layers}, (_, i) => (
 					<AbsoluteFill key={i} style={{opacity: 1 / (i + 1), transform: `translateX(${whip * 70}px) scale(${scale + (blur * i) / Math.max(1, layers - 1)})`, transformOrigin: `50% ${y}%`}}>
-						<OffthreadVideo muted src={staticFile(SOURCE)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+						<OffthreadVideo muted src={staticFile(edit.source)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
 					</AbsoluteFill>
 				))}
 			</AbsoluteFill>
@@ -62,9 +62,9 @@ const Picture: React.FC = () => {
 };
 
 /** Soft gold light crossing the frame over a cut. */
-const Sweep: React.FC = () => {
+const Sweep: React.FC<{edit: Edit}> = ({edit}) => {
 	const f = useCurrentFrame();
-	const c = CUTS.find((x) => x.sweep && f >= x.at - 10 && f <= x.at + 22);
+	const c = edit.cuts.find((x) => x.sweep && f >= x.at - 10 && f <= x.at + 22);
 	if (!c) return null;
 	const p = (f - c.at + 10) / 32;
 	return (
@@ -147,7 +147,7 @@ const CardView: React.FC<{card: Card; end: number}> = ({card, end}) => {
 	);
 };
 
-const Captions: React.FC = () => {
+const Captions: React.FC<{edit: Edit}> = ({edit: {cards}}) => {
 	const f = useCurrentFrame();
 	return (
 		<>
@@ -180,17 +180,18 @@ const Logo: React.FC = () => {
 	);
 };
 
-export const SportCar: React.FC = () => (
+/** Shared Sport Car finish: same type, gold, transitions and closing logo for every video. */
+export const SportCar: React.FC<{edit: Edit}> = ({edit}) => (
 	<AbsoluteFill style={{background: '#000', fontFamily: 'Manrope, Arial, sans-serif'}}>
 		<style>{`@font-face{font-family:Manrope;src:url('${staticFile('assets/fonts/Manrope.ttf')}') format('truetype');font-weight:200 800;font-display:block;}`}</style>
-		<Sequence durationInFrames={SOURCE_FRAMES}>
-			<Picture />
-			<Sweep />
-			<Captions />
+		<Sequence durationInFrames={edit.sourceFrames}>
+			<Picture edit={edit} />
+			<Sweep edit={edit} />
+			<Captions edit={edit} />
 		</Sequence>
-		<Sequence from={SOURCE_FRAMES} durationInFrames={LOGO_FRAMES}>
+		<Sequence from={edit.sourceFrames} durationInFrames={LOGO_FRAMES}>
 			<Logo />
 		</Sequence>
-		<Audio src={staticFile(MASTER)} />
+		<Audio src={staticFile(edit.master)} />
 	</AbsoluteFill>
 );

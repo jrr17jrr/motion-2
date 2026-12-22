@@ -1,5 +1,6 @@
 import {SportCar} from './compositions/SportCar';
-import {DURATION as durationSC} from './sportcar/timeline';
+import {DURATION as durationSC, LOGO_FRAMES as logoSC, comoChegar} from './sportcar/timeline';
+import {volvo} from './sportcar/volvo';
 import {OticaDescontaoV6} from './compositions/OticaDescontaoV6';
 import {duration as durationV6} from './v6/timeline';
 import {Composition} from 'remotion';
@@ -36,5 +37,6 @@ export const RemotionRoot = () => (
  <Composition id="PlanoVisionarioV2SfxStem" component={PlanoVisionarioV2SfxStem} durationInFrames={durationPV} fps={30} width={1080} height={1920}/>
  <Composition id="PlanoVisionarioV1SfxStem" component={PlanoVisionarioV1SfxStem} durationInFrames={durationPV} fps={30} width={1080} height={1920}/>
  <Composition id="PlanoVisionarioV3" component={PlanoVisionarioV3} durationInFrames={durationPV} fps={30} width={1080} height={1920}/>
- <Composition id="SportCarComoChegar" component={SportCar} durationInFrames={durationSC} fps={60} width={1080} height={1920}/></>
+ <Composition id="SportCarComoChegar" component={SportCar} defaultProps={{edit: comoChegar}} durationInFrames={durationSC} fps={60} width={1080} height={1920}/>
+ <Composition id="SportCarVolvo" component={SportCar} defaultProps={{edit: volvo}} durationInFrames={volvo.sourceFrames + logoSC} fps={60} width={1080} height={1920}/></>
 );
