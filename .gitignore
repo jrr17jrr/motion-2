@@ -24,3 +24,7 @@ build/
 /video/PreEdicao.mov
 /video/sportcar-volvo-work/
 /video/*volvo.mov
+
+# Acaizinho: derivados (SDR e master) e a pré-edição original
+/video/acaizinho-work/
+/video/Preedicaoacai.mov

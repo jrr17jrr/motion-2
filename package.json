@@ -19,6 +19,7 @@
     "render:pv3": "python scripts/mix-pv-v3.py && remotion render src/index.ts PlanoVisionarioV3 out/plano-visionario-edicao-sonora-reforcada-v3.mp4 --concurrency=4 --crf=17 --audio-bitrate=256k --color-space=bt709 --image-format=png",
     "render:sportcar": "remotion render src/index.ts SportCarComoChegar out/SportCar_ComoChegar_Final.mp4 --concurrency=6 --crf=16 --audio-bitrate=320k --color-space=bt709 --jpeg-quality=95 --pixel-format=yuv420p --gl=angle",
     "render:sportcar-volvo": "remotion render src/index.ts SportCarVolvo out/SportCar_Volvo_Final.mp4 --concurrency=6 --crf=16 --audio-bitrate=320k --color-space=bt709 --jpeg-quality=95 --pixel-format=yuv420p --gl=angle",
+    "render:acaizinho": "remotion render src/index.ts AcaizinhoReels out/acaizinho-reels-final.mp4 --concurrency=8 --crf=18 --audio-bitrate=320k --color-space=bt709 --jpeg-quality=95 --pixel-format=yuv420p --gl=angle --timeout=180000",
     "render:v6":"remotion render src/index.ts OticaDescontaoMotionV6 out/otica-descontao-motion-v6.mp4 --concurrency=2 --crf=18 --audio-bitrate=192k --color-space=bt709 --image-format=png"
   },
   "dependencies": {

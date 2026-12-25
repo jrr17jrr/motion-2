@@ -1,3 +1,6 @@
+import {Acaizinho} from './compositions/Acaizinho';
+import {AcaizinhoEncerramento} from './compositions/AcaizinhoEncerramento';
+import {DURATION as durationAcai, LOGO_FRAMES as logoAcai} from './acaizinho/timeline';
 import {SportCar} from './compositions/SportCar';
 import {DURATION as durationSC, LOGO_FRAMES as logoSC, comoChegar} from './sportcar/timeline';
 import {volvo} from './sportcar/volvo';
@@ -38,5 +41,7 @@ export const RemotionRoot = () => (
  <Composition id="PlanoVisionarioV1SfxStem" component={PlanoVisionarioV1SfxStem} durationInFrames={durationPV} fps={30} width={1080} height={1920}/>
  <Composition id="PlanoVisionarioV3" component={PlanoVisionarioV3} durationInFrames={durationPV} fps={30} width={1080} height={1920}/>
  <Composition id="SportCarComoChegar" component={SportCar} defaultProps={{edit: comoChegar}} durationInFrames={durationSC} fps={60} width={1080} height={1920}/>
- <Composition id="SportCarVolvo" component={SportCar} defaultProps={{edit: volvo}} durationInFrames={volvo.sourceFrames + logoSC} fps={60} width={1080} height={1920}/></>
+ <Composition id="SportCarVolvo" component={SportCar} defaultProps={{edit: volvo}} durationInFrames={volvo.sourceFrames + logoSC} fps={60} width={1080} height={1920}/>
+ <Composition id="AcaizinhoReels" component={Acaizinho} durationInFrames={durationAcai} fps={60} width={1080} height={1920}/>
+ <Composition id="AcaizinhoEncerramento" component={AcaizinhoEncerramento} durationInFrames={logoAcai} fps={60} width={1080} height={1920}/></>
 );
